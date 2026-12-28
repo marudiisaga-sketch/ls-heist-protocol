@@ -132,7 +132,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onUpd
             }}
           >
             {online ? <Cloud size={14} /> : <CloudOff size={14} />}
-            {online ? 'API SERVER ONLINE' : 'LOCAL MODE (server/未起動)'}
+            {online ? 'ONLINE LEADERBOARD' : 'STANDALONE MODE（端末記録）'}
           </span>
           <button className="gta-btn" onClick={refresh} disabled={loading}>
             <RefreshCw size={14} />
