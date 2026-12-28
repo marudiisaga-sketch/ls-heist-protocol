@@ -9,12 +9,4 @@ services:
       - key: NODE_VERSION
         value: 22.12.0
       - key: DISCORD_WEBHOOK_URL
-        sync: false
-      - key: DISCORD_BOT_TOKEN
-        sync: false
-      - key: DISCORD_CLIENT_ID
-        sync: false
-      - key: DISCORD_GUILD_ID
-        sync: false
-      - key: DISCORD_RANKING_CHANNEL_ID
-        sync: false
+        value: ""

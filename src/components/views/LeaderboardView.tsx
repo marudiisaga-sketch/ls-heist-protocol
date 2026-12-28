@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Bot, CheckCircle2, Cloud, CloudOff, RefreshCw, Send, Trophy, User } from 'lucide-react';
+import { Award, CheckCircle2, Cloud, CloudOff, RefreshCw, Send, Trophy, User } from 'lucide-react';
 import { STAGES } from '../../data/stages';
 import { LeaderboardEntry, PlayerProfile, ScoreRecord } from '../../types/game';
 import { fetchServerLeaderboard, formatMoney, formatTime } from '../../utils/storage';
@@ -382,27 +382,19 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onUpd
             </div>
           </form>
 
-          {/* Discord Bot Command Guide */}
+          {/* Webhook Guide (No Bot Required) */}
           <div className="gta-panel" style={{ padding: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <Bot size={18} color="#b388ff" />
+              <Send size={18} color="#5ce67a" />
               <span className="font-display" style={{ fontSize: 22 }}>
-                DISCORD BOT COMMANDS
+                DISCORD WEBHOOK（Bot不要・任意）
               </span>
             </div>
-            <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#9aa7b8', lineHeight: 1.55 }}>
-              同梱の <code className="font-mono">server/</code> を起動して Discord Bot を接続すると、以下のスラッシュコマンドと自動ランキングボードが使えます。
+            <p style={{ margin: '0 0 10px', fontSize: 12.5, color: '#9aa7b8', lineHeight: 1.55 }}>
+              Bot を用意しなくても、Discord チャンネルの「連携サービス → ウェブフック」で発行した URL を上の欄に貼るだけで、強盗成功や逮捕罰金の速報を自動投稿できます。
             </p>
-            <div className="font-mono" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 11.5 }}>
-              <div style={{ padding: '8px 10px', background: 'rgba(179,136,255,0.08)', borderRadius: 4, borderLeft: '3px solid #b388ff' }}>
-                <strong style={{ color: '#d1c4e9' }}>/ranking</strong> — 累計報酬金 TOP10 を Embed 表示
-              </div>
-              <div style={{ padding: '8px 10px', background: 'rgba(0,229,255,0.08)', borderRadius: 4, borderLeft: '3px solid #00e5ff' }}>
-                <strong style={{ color: '#80d8ff' }}>/stage [ステージ]</strong> — ステージ別ハイスコア TOP10
-              </div>
-              <div style={{ padding: '8px 10px', background: 'rgba(92,230,122,0.08)', borderRadius: 4, borderLeft: '3px solid #5ce67a' }}>
-                <strong style={{ color: '#a5f3bc' }}>/profile [プレイヤー名]</strong> — 累計報酬・成功回数・最高記録
-              </div>
+            <div className="font-mono" style={{ fontSize: 11.5, color: '#cbd5e1', padding: '8px 10px', background: 'rgba(92,230,122,0.08)', borderRadius: 4, borderLeft: '3px solid #5ce67a' }}>
+              Webhook 未設定でも、このページの累計報酬ランキング＆戦績履歴はそのまま全プレイヤー共通で自動集計されます！
             </div>
           </div>
         </div>
