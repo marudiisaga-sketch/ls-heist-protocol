@@ -141,14 +141,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ profile, onUpd
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.35fr) minmax(300px, 0.75fr)',
-          gap: 20,
-          alignItems: 'start',
-        }}
-      >
+      <div className="leaderboard-grid">
         {/* Left: Rankings & Recent Logs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Overall Cash Ranking */}

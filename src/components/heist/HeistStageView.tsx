@@ -192,6 +192,7 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
   const toastTimerRef = useRef<number | null>(null);
   const cameraCooldownRef = useRef<number>(0);
   const alertsRef = useRef<number>(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const playerRef = useRef(player);
   playerRef.current = player;
@@ -563,29 +564,36 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeEntity || endedRef.current) return;
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      const target = e.target as HTMLElement | null;
+      const isTextInput =
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+      // Always prevent arrow keys / Space from scrolling the page while in heist stage (unless typing in an input)
+      if (
+        !isTextInput &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.code === 'Space')
+      ) {
         e.preventDefault();
+      }
+
+      if (activeEntity || endedRef.current || isTextInput) return;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
         movePlayer(0, -1);
       } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
-        e.preventDefault();
         movePlayer(0, 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        e.preventDefault();
         movePlayer(-1, 0);
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault();
         movePlayer(1, 0);
       } else if (e.key === 'q' || e.key === 'Q') {
         e.preventDefault();
         triggerEmp();
       } else if ((e.key === 'e' || e.key === 'E' || e.code === 'Space') && nearbyEntity) {
-        e.preventDefault();
         sound.click();
         setActiveEntity(nearbyEntity);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, { passive: false });
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeEntity, movePlayer, nearbyEntity, triggerEmp]);
 
@@ -699,22 +707,19 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
   const isUrgent = timeLeftSec < 30 || vaultBreached;
 
   return (
-    <div
-      className={vaultBreached || alerts > 0 ? 'siren-active' : ''}
-      style={{ minHeight: 'calc(100vh - 64px)', padding: '20px 24px 40px' }}
-    >
+    <div className={`heist-stage-shell ${vaultBreached || alerts > 0 ? 'siren-active' : ''}`}>
       <div style={{ maxWidth: 1220, margin: '0 auto' }}>
         {/* Mission Header HUD */}
         <div
           className="gta-panel"
           style={{
-            padding: '14px 20px',
-            marginBottom: 18,
+            padding: '10px 16px',
+            marginBottom: 12,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 16,
+            gap: 12,
             borderTopColor: stage.accent,
           }}
         >
@@ -884,126 +889,211 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
           </div>
         </div>
 
-        {/* Toast Banner */}
-        {toast && (
-          <div
-            className="font-mono"
-            style={{
-              marginBottom: 14,
-              padding: '10px 16px',
-              borderRadius: 4,
-              fontSize: 13,
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              background:
-                toast.tone === 'good'
-                  ? 'rgba(92, 230, 122, 0.14)'
-                  : toast.tone === 'warn'
-                  ? 'rgba(255, 71, 87, 0.18)'
-                  : 'rgba(0, 229, 255, 0.12)',
-              border: `1px solid ${
-                toast.tone === 'good'
-                  ? 'rgba(92, 230, 122, 0.45)'
-                  : toast.tone === 'warn'
-                  ? 'rgba(255, 71, 87, 0.55)'
-                  : 'rgba(0, 229, 255, 0.4)'
-              }`,
-              color: '#f2f5f9',
-            }}
-          >
-            <AlertTriangle
-              size={16}
-              color={toast.tone === 'good' ? '#5ce67a' : toast.tone === 'warn' ? '#ff4757' : '#00e5ff'}
-            />
-            {toast.text}
-          </div>
-        )}
-
-        {/* Main Tactical Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(290px, 0.65fr)',
-            gap: 20,
-            alignItems: 'start',
-          }}
-        >
+        {/* Main Tactical Grid (Responsive: 2-col on PC, 1-col on Mobile) */}
+        <div className="heist-grid">
           {/* Left: Blueprint Maze Canvas */}
           <div
             className="gta-panel"
             style={{
-              padding: 16,
+              padding: 12,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 14,
+              gap: 10,
             }}
           >
             <div
               style={{
                 width: '100%',
                 display: 'flex',
+                flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                fontSize: 12,
+                gap: 6,
+                fontSize: 11.5,
                 color: '#9aa7b8',
               }}
             >
               <span className="font-mono" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Radar size={15} color="#00e5ff" />
-                TACTICAL BLUEPRINT ({maze.size}x{maze.size})
+                <Radar size={14} color="#00e5ff" />
+                BLUEPRINT ({maze.size}x{maze.size})
               </span>
               <span className="font-mono" style={{ color: vaultBreached ? '#5ce67a' : '#f5b82e' }}>
-                {vaultBreached ? 'PHASE 2: 入口 [EXIT] へ脱出せよ！' : 'PHASE 1: 迂回路で警備員 [G] をかわし金庫 [V] へ'}
+                {vaultBreached ? 'PHASE 2: 入口 [EXIT] へ脱出せよ！' : 'PHASE 1: 警備員を避け最奥の金庫へ'}
               </span>
             </div>
 
-            <canvas
-              ref={canvasRef}
-              width={578}
-              height={578}
+            {/* Canvas Container with Overlay Toast (prevents layout shift!) + Touch Swipe */}
+            <div
+              className="heist-canvas-wrap"
+              onTouchStart={(e) => {
+                if (e.touches.length === 1) {
+                  touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+              }}
+              onTouchEnd={(e) => {
+                if (!touchStartRef.current || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+                const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+                touchStartRef.current = null;
+                if (Math.hypot(dx, dy) < 22) return;
+                if (Math.abs(dx) > Math.abs(dy)) {
+                  movePlayer(dx > 0 ? 1 : -1, 0);
+                } else {
+                  movePlayer(0, dy > 0 ? 1 : -1);
+                }
+              }}
+            >
+              <canvas
+                ref={canvasRef}
+                width={578}
+                height={578}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'block',
+                  touchAction: 'none',
+                  borderRadius: 4,
+                  border: `2px solid ${vaultBreached ? '#5ce67a' : 'rgba(0, 229, 255, 0.35)'}`,
+                  boxShadow: '0 0 28px rgba(0, 0, 0, 0.6)',
+                }}
+              />
+
+              {toast && (
+                <div
+                  className="heist-toast-overlay font-mono"
+                  style={{
+                    background:
+                      toast.tone === 'good'
+                        ? 'rgba(10, 38, 20, 0.9)'
+                        : toast.tone === 'warn'
+                        ? 'rgba(54, 10, 16, 0.92)'
+                        : 'rgba(8, 24, 36, 0.9)',
+                    border: `1px solid ${
+                      toast.tone === 'good'
+                        ? 'rgba(92, 230, 122, 0.65)'
+                        : toast.tone === 'warn'
+                        ? 'rgba(255, 71, 87, 0.7)'
+                        : 'rgba(0, 229, 255, 0.55)'
+                    }`,
+                    color: '#f2f5f9',
+                  }}
+                >
+                  <AlertTriangle
+                    size={15}
+                    style={{ flexShrink: 0 }}
+                    color={toast.tone === 'good' ? '#5ce67a' : toast.tone === 'warn' ? '#ff4757' : '#00e5ff'}
+                  />
+                  <span>{toast.text}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Fixed-height Action Bar (no vertical layout jump when approaching doors!) */}
+            <div
               style={{
                 width: '100%',
-                maxWidth: 578,
-                aspectRatio: '1 / 1',
-                borderRadius: 4,
-                border: `2px solid ${vaultBreached ? '#5ce67a' : 'rgba(0, 229, 255, 0.35)'}`,
-                boxShadow: '0 0 28px rgba(0, 0, 0, 0.6)',
+                minHeight: 46,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                flexWrap: 'wrap',
               }}
-            />
-
-            {/* GTA Interaction + EMP Action Bar */}
-            <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+            >
               <button
                 className="gta-btn gta-btn-cyan"
                 disabled={empCharges <= 0 || (guards.length === 0 && cameras.every((c) => c.disabled)) || empStunLeft > 0}
                 onClick={triggerEmp}
-                style={{ padding: '11px 16px', whiteSpace: 'nowrap' }}
+                style={{ padding: '10px 14px', whiteSpace: 'nowrap', fontSize: 12.5 }}
               >
-                <Zap size={15} />
-                [Q] EMPスタン ({empCharges}/{EMP_MAX_CHARGES})
+                <Zap size={14} />
+                [Q] EMP ({empCharges}/{EMP_MAX_CHARGES})
               </button>
 
               {nearbyEntity ? (
                 <button
                   className="gta-btn gta-btn-gold"
-                  style={{ flex: 1, minWidth: 260, padding: '11px 16px', fontSize: 13 }}
+                  style={{
+                    flex: 1,
+                    minWidth: 200,
+                    padding: '10px 14px',
+                    fontSize: 12.5,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
                   onClick={() => {
                     sound.click();
                     setActiveEntity(nearbyEntity);
                   }}
                 >
-                  [E / SPACE] {nearbyEntity.label} —{' '}
-                  {nearbyEntity.minigameId ? MINIGAME_MAP[nearbyEntity.minigameId].name : 'HACK'} (+
+                  [E/SPACE] {nearbyEntity.minigameId ? MINIGAME_MAP[nearbyEntity.minigameId].name : 'HACK'} (+
                   {formatMoney(nearbyEntity.value ?? 0)})
                 </button>
               ) : (
-                <div className="font-mono" style={{ fontSize: 11.5, color: '#657487', flex: 1, textAlign: 'center' }}>
-                  WASD / 矢印キー移動 • 迂回路で警備員を回避・鉢合わせ時は [Q] EMP ですり抜け！
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: 11,
+                    color: '#657487',
+                    flex: 1,
+                    minWidth: 180,
+                    textAlign: 'center',
+                    lineHeight: 1.35,
+                  }}
+                >
+                  WASD / 矢印キー（スマホはスワイプ・下ボタン）で移動
                 </div>
               )}
+            </div>
+
+            {/* Mobile-only Ergonomic Large D-Pad directly under the maze */}
+            <div
+              className="heist-mobile-dpad"
+              style={{
+                width: '100%',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 8,
+                paddingTop: 6,
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <button
+                className="gta-btn"
+                style={{ width: 74, height: 50 }}
+                onClick={() => movePlayer(0, -1)}
+                aria-label="上へ移動"
+              >
+                <ArrowUp size={22} />
+              </button>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  className="gta-btn"
+                  style={{ width: 74, height: 50 }}
+                  onClick={() => movePlayer(-1, 0)}
+                  aria-label="左へ移動"
+                >
+                  <ArrowLeft size={22} />
+                </button>
+                <button
+                  className="gta-btn"
+                  style={{ width: 74, height: 50 }}
+                  onClick={() => movePlayer(0, 1)}
+                  aria-label="下へ移動"
+                >
+                  <ArrowDown size={22} />
+                </button>
+                <button
+                  className="gta-btn"
+                  style={{ width: 74, height: 50 }}
+                  onClick={() => movePlayer(1, 0)}
+                  aria-label="右へ移動"
+                >
+                  <ArrowRight size={22} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1123,8 +1213,8 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
               </div>
             </div>
 
-            {/* Touch / Mouse D-Pad */}
-            <div className="gta-panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            {/* Desktop Touch / Mouse D-Pad */}
+            <div className="gta-panel heist-desktop-dpad" style={{ padding: 14, flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div className="font-mono" style={{ fontSize: 11, color: '#9aa7b8', marginBottom: 4 }}>
                 TACTICAL CONTROLS
               </div>

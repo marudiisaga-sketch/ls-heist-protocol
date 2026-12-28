@@ -294,8 +294,8 @@ export const FleecaHackGame: React.FC<MinigameProps> = ({ difficulty, contextLab
         {roundData.cards.map((card, idx) => (
           <div
             key={idx}
+            className="fleeca-card"
             style={{
-              height: 144,
               borderRadius: 5,
               border: '1px solid rgba(255,255,255,0.2)',
               background: phase === 'order' ? '#121b26' : getColorHex(card.bgColor),
@@ -353,13 +353,7 @@ export const FleecaHackGame: React.FC<MinigameProps> = ({ difficulty, contextLab
       {/* Answer Interface */}
       {phase === 'question' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 12,
-            }}
-          >
+          <div className="fleeca-questions-grid">
             {/* Question A */}
             <div
               style={{

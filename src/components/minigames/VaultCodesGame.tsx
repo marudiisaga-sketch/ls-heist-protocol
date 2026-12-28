@@ -217,12 +217,13 @@ export const VaultCodesGame: React.FC<MinigameProps> = ({ difficulty, contextLab
                 key={idx}
                 className="font-mono"
                 style={{
-                  width: 44,
-                  height: 54,
+                  flex: '1 1 32px',
+                  maxWidth: 44,
+                  height: 50,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 30,
+                  fontSize: 26,
                   fontWeight: 800,
                   borderRadius: 4,
                   background: phase === 'preview' ? 'rgba(255, 82, 82, 0.16)' : 'rgba(255,255,255,0.04)',
@@ -244,8 +245,11 @@ export const VaultCodesGame: React.FC<MinigameProps> = ({ difficulty, contextLab
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 76px)',
+            gridTemplateColumns: 'repeat(3, minmax(64px, 76px))',
             gap: 8,
+            width: '100%',
+            maxWidth: 244,
+            justifyContent: 'center',
           }}
         >
           {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'DEL'].map((k) => (

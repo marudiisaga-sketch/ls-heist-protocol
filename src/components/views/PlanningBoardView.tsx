@@ -62,13 +62,7 @@ export const PlanningBoardView: React.FC<PlanningBoardViewProps> = ({ onStartSta
       </div>
 
       {/* Stage Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(370px, 1fr))',
-          gap: 18,
-        }}
-      >
+      <div className="stage-card-grid">
         {STAGES.map((stage) => {
           const diff = DIFFICULTY_LABELS[stage.difficulty];
           const maxHackReward =

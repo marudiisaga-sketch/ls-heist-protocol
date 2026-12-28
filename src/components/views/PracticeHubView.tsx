@@ -90,13 +90,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({ practiceBests,
       </div>
 
       {/* Minigame Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-          gap: 16,
-        }}
-      >
+      <div className="practice-card-grid">
         {MINIGAMES.map((mg) => {
           const bestKey = `${mg.id}:${selectedDiff}`;
           const best = practiceBests[bestKey];

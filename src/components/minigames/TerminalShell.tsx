@@ -52,6 +52,8 @@ export const TerminalShell: React.FC<TerminalShellProps> = ({
       style={{
         width: '100%',
         maxWidth: 680,
+        maxHeight: '92dvh',
+        overflowY: 'auto',
         borderColor:
           resultState === 'success'
             ? '#5ce67a'
