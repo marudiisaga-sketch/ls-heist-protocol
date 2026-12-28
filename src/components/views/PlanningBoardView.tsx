@@ -61,6 +61,70 @@ export const PlanningBoardView: React.FC<PlanningBoardViewProps> = ({ onStartSta
         </div>
       </div>
 
+      {/* Rules & Map Legend (moved here so gameplay screen stays 100% clutter-free!) */}
+      <div
+        className="gta-panel"
+        style={{
+          padding: '14px 18px',
+          marginBottom: 20,
+          borderLeft: '3px solid #00e5ff',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            marginBottom: 10,
+          }}
+        >
+          <span className="font-display" style={{ fontSize: 22, color: '#00e5ff', lineHeight: 1 }}>
+            OPERATION BRIEFING & MAP LEGEND
+          </span>
+          <span className="font-mono" style={{ fontSize: 11, color: '#9aa7b8' }}>
+            PC: WASD / 矢印キー・E / SPACE・Q(EMP) ｜ スマホ: スワイプ・下部ボタン
+          </span>
+        </div>
+
+        <div
+          className="font-mono"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+            gap: '6px 14px',
+            fontSize: 11.5,
+            color: '#cbd5e1',
+          }}
+        >
+          <div>
+            <span style={{ color: '#00e5ff', fontWeight: 800 }}>🕶️ 強盗（あなた）</span>：最奥の金庫を破り入口 [EXIT] へ脱出
+          </div>
+          <div>
+            <span style={{ color: '#ff4757', fontWeight: 800 }}>👮 警備員</span>：直線視界で追跡・接触で即逮捕（罰金）
+          </div>
+          <div>
+            <span style={{ color: '#ffb300', fontWeight: 800 }}>📹 監視カメラ</span>：黄色光線で警報+1＆残り時間-10秒
+          </div>
+          <div>
+            <span style={{ color: '#f5b82e', fontWeight: 800 }}>🔒 ロック扉</span>：ハック成功で高額報酬＆警備員一時消滅
+          </div>
+          <div>
+            <span style={{ color: '#00e5ff', fontWeight: 800 }}>🖥️ 監視端末</span>：全カメラ停止＆マップ開示＆+20秒
+          </div>
+          <div>
+            <span style={{ color: '#5ce67a', fontWeight: 800 }}>💵 戦利品</span>：札束・宝石・データ・金塊を回収
+          </div>
+          <div>
+            <span style={{ color: '#f5b82e', fontWeight: 800 }}>🏦 メイン金庫</span>：最大報酬！突破後は脱出フェーズへ
+          </div>
+          <div>
+            <span style={{ color: '#00e5ff', fontWeight: 800 }}>⚡ [Q] EMPスタン</span>：4.5秒間 警備員＆カメラを停止（2回）
+          </div>
+        </div>
+      </div>
+
       {/* Stage Grid */}
       <div className="stage-card-grid">
         {STAGES.map((stage) => {

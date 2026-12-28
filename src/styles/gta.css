@@ -421,47 +421,90 @@ textarea {
   padding: 24px 24px 56px;
 }
 
-.heist-stage-shell {
-  min-height: calc(100dvh - 64px);
-  padding: 14px 20px 28px;
+.heist-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: var(--bg-obsidian);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 10px;
+  gap: 8px;
+  z-index: 30;
 }
 
-.heist-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.heist-canvas-wrap {
-  position: relative;
+.heist-fullscreen-inner {
   width: 100%;
-  max-width: min(520px, calc(100dvh - 250px));
-  min-width: 240px;
-  aspect-ratio: 1 / 1;
+  max-width: 760px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.heist-hud-bar {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .heist-toast-slot {
+  flex-shrink: 0;
   width: 100%;
-  height: 44px;
+  height: 36px;
   display: flex;
   align-items: center;
   padding: 0 10px;
   border-radius: 4px;
   font-size: 11.5px;
   font-weight: 600;
-  line-height: 1.3;
-  gap: 8px;
+  line-height: 1.25;
+  gap: 7px;
   overflow: hidden;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.heist-mobile-dpad {
-  display: none;
+.heist-arena {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
 }
 
-.heist-desktop-dpad {
+.heist-canvas-box {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
   display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heist-controls-dock {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.heist-dpad-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .leaderboard-grid {
@@ -515,22 +558,12 @@ textarea {
   .page-container {
     padding: 14px 12px 36px;
   }
-  .heist-stage-shell {
-    padding: 10px 10px 28px;
+  .heist-fullscreen {
+    padding: 6px 8px 8px;
+    gap: 6px;
   }
-  .heist-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .heist-canvas-wrap {
-    max-width: min(100%, 440px);
-    min-width: 0;
-  }
-  .heist-mobile-dpad {
-    display: flex;
-  }
-  .heist-desktop-dpad {
-    display: none;
+  .heist-fullscreen-inner {
+    gap: 6px;
   }
   .leaderboard-grid {
     grid-template-columns: 1fr;

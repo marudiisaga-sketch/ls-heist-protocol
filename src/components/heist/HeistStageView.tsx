@@ -5,17 +5,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Briefcase,
-  Cpu,
-  DoorClosed,
   LogOut,
-  Radar,
-  ShieldAlert,
   ShieldCheck,
-  Star,
   Timer,
   UserX,
-  Vault,
   Video,
   VideoOff,
   Zap,
@@ -193,6 +186,26 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
   const cameraCooldownRef = useRef<number>(0);
   const alertsRef = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const arenaRef = useRef<HTMLDivElement | null>(null);
+  const [boardPx, setBoardPx] = useState<number>(360);
+
+  useEffect(() => {
+    const el = arenaRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      const side = Math.max(180, Math.floor(Math.min(rect.width, rect.height)));
+      setBoardPx(side);
+    };
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    window.addEventListener('resize', updateSize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
+  }, []);
 
   const playerRef = useRef(player);
   playerRef.current = player;
@@ -705,552 +718,300 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
 
   const diffMeta = DIFFICULTY_LABELS[stage.difficulty];
   const isUrgent = timeLeftSec < 30 || vaultBreached;
+  const doorsOpen = maze.entities.filter((e) => e.type === 'door' && e.resolved).length;
+  const doorsTotal = maze.entities.filter((e) => e.type === 'door').length;
+  const termsOpen = maze.entities.filter((e) => e.type === 'terminal' && e.resolved).length;
+  const termsTotal = maze.entities.filter((e) => e.type === 'terminal').length;
 
   return (
-    <div className={`heist-stage-shell ${vaultBreached || alerts > 0 ? 'siren-active' : ''}`}>
-      <div style={{ maxWidth: 1220, margin: '0 auto' }}>
-        {/* Mission Header HUD */}
-        <div
-          className="gta-panel"
-          style={{
-            padding: '10px 16px',
-            marginBottom: 12,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            borderTopColor: stage.accent,
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="gta-tag" style={{ color: stage.accent, borderColor: `${stage.accent}66` }}>
-                {stage.code}
-              </span>
-              <span className="font-display" style={{ fontSize: 28, lineHeight: 1 }}>
-                {stage.name}
-              </span>
-              <span className="gta-tag" style={{ color: diffMeta.color, borderColor: `${diffMeta.color}66` }}>
-                {diffMeta.label}
-              </span>
-            </div>
-            <div style={{ fontSize: 12, color: '#9aa7b8', marginTop: 4 }}>
-              {stage.jpName} — 逮捕罰金 {formatMoney(-stage.fineAmount)}
-            </div>
+    <div className={`heist-fullscreen ${vaultBreached || alerts > 0 ? 'siren-active' : ''}`}>
+      <div className="heist-fullscreen-inner">
+        {/* Compact Top Mission HUD */}
+        <div className="gta-panel heist-hud-bar" style={{ borderTopColor: stage.accent }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            <span className="gta-tag" style={{ color: stage.accent, borderColor: `${stage.accent}66`, fontSize: 10 }}>
+              {stage.code}
+            </span>
+            <span
+              className="font-display"
+              style={{
+                fontSize: 20,
+                lineHeight: 1,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {stage.name}
+            </span>
+            <span className="gta-tag" style={{ color: diffMeta.color, borderColor: `${diffMeta.color}66`, fontSize: 9.5 }}>
+              {diffMeta.label}
+            </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-            {/* Camera Status Indicator (for stages with cameras) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginLeft: 'auto' }}>
+            {/* Camera badge */}
             {stage.cameraCount > 0 && (
-              <div style={{ textAlign: 'right' }}>
-                <div className="font-mono" style={{ fontSize: 10, color: '#9aa7b8' }}>
-                  CCTV CAMERAS
-                </div>
-                {cameras.every((c) => c.disabled) ? (
-                  <div
-                    className="font-mono"
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, fontWeight: 800, color: '#5ce67a', marginTop: 2 }}
-                  >
-                    <VideoOff size={15} />
-                    全停止済み
-                  </div>
-                ) : (
-                  <div
-                    className="font-mono"
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, fontWeight: 800, color: empStunLeft > 0 ? '#00e5ff' : '#ffb300', marginTop: 2 }}
-                  >
-                    <Video size={15} />
-                    {empStunLeft > 0 ? 'EMP停止中' : `稼働中 ${cameras.filter((c) => !c.disabled).length}台`}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Guard Status Indicator */}
-            <div style={{ textAlign: 'right' }}>
-              <div className="font-mono" style={{ fontSize: 10, color: '#9aa7b8' }}>
-                SECURITY GUARDS
-              </div>
-              {empStunLeft > 0 ? (
-                <div
-                  className="font-mono"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontSize: 15,
-                    fontWeight: 800,
-                    color: '#00e5ff',
-                    marginTop: 2,
-                  }}
-                >
-                  <Zap size={16} />
-                  EMP停止 ({empStunLeft.toFixed(1)}s)
-                </div>
-              ) : guards.length > 0 ? (
-                <div
-                  className="font-mono"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontSize: 15,
-                    fontWeight: 800,
-                    color: '#ff4757',
-                    marginTop: 2,
-                  }}
-                >
-                  <UserX size={16} />
-                  巡回中 {guards.length}名
-                </div>
-              ) : (
-                <div
-                  className="font-mono"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontSize: 15,
-                    fontWeight: 800,
-                    color: '#5ce67a',
-                    marginTop: 2,
-                  }}
-                >
-                  <ShieldCheck size={16} />
-                  消滅中 ({guardRespawnLeft.toFixed(1)}s)
-                </div>
-              )}
-            </div>
-
-            {/* Wanted Stars */}
-            <div style={{ textAlign: 'right' }}>
-              <div className="font-mono" style={{ fontSize: 10, color: '#9aa7b8' }}>
-                WANTED LEVEL
-              </div>
-              <div className="wanted-stars" style={{ marginTop: 2 }}>
-                {Array.from({ length: 5 }).map((_, i) => {
-                  const active = i < stage.wantedStars;
-                  return (
-                    <Star
-                      key={i}
-                      size={16}
-                      fill={active ? 'currentColor' : 'none'}
-                      className={
-                        active
-                          ? vaultBreached || alerts > 0
-                            ? 'wanted-star-alert'
-                            : 'wanted-star-active'
-                          : ''
-                      }
-                      style={{ color: active ? undefined : 'rgba(255,255,255,0.2)' }}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Clear Time Limit & Elapsed */}
-            <div style={{ textAlign: 'right' }}>
-              <div className="font-mono" style={{ fontSize: 10, color: isUrgent ? '#ff4757' : '#9aa7b8' }}>
-                TIME LIMIT (経過 {formatTime(elapsedSec)})
-              </div>
-              <div
+              <span
                 className="font-mono"
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  gap: 6,
-                  fontSize: 24,
+                  gap: 3,
+                  fontSize: 11,
                   fontWeight: 800,
-                  color: isUrgent ? '#ff4757' : '#f2f5f9',
+                  color: cameras.every((c) => c.disabled)
+                    ? '#5ce67a'
+                    : empStunLeft > 0
+                    ? '#00e5ff'
+                    : '#ffb300',
                 }}
               >
-                <Timer size={20} color={isUrgent ? '#ff4757' : '#00e5ff'} />
-                {formatTime(timeLeftSec)}
-              </div>
+                {cameras.every((c) => c.disabled) ? <VideoOff size={13} /> : <Video size={13} />}
+                {cameras.every((c) => c.disabled) ? 'OFF' : `${cameras.filter((c) => !c.disabled).length}`}
+              </span>
+            )}
+
+            {/* Guard badge */}
+            <span
+              className="font-mono"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 3,
+                fontSize: 11,
+                fontWeight: 800,
+                color: empStunLeft > 0 ? '#00e5ff' : guards.length > 0 ? '#ff4757' : '#5ce67a',
+              }}
+            >
+              {empStunLeft > 0 ? (
+                <>
+                  <Zap size={13} /> {empStunLeft.toFixed(0)}s
+                </>
+              ) : guards.length > 0 ? (
+                <>
+                  <UserX size={13} /> {guards.length}
+                </>
+              ) : (
+                <>
+                  <ShieldCheck size={13} /> {guardRespawnLeft.toFixed(0)}s
+                </>
+              )}
+            </span>
+
+            {/* Alert dots */}
+            <div style={{ display: 'flex', gap: 3 }} title="警報レベル">
+              {Array.from({ length: stage.maxAlerts }).map((_, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    width: 10,
+                    height: 8,
+                    borderRadius: 2,
+                    background: idx < alerts ? '#ff4757' : 'rgba(255,255,255,0.16)',
+                    boxShadow: idx < alerts ? '0 0 6px #ff4757' : 'none',
+                  }}
+                />
+              ))}
             </div>
 
-            {/* Loot Bag */}
-            <div style={{ textAlign: 'right' }}>
-              <div className="font-mono" style={{ fontSize: 10, color: '#9aa7b8' }}>
-                SECURED BAG
-              </div>
-              <div className="gta-cash" style={{ fontSize: 28, lineHeight: 1 }}>
-                {formatMoney(currentBagCash)}
-              </div>
-            </div>
+            {/* Timer */}
+            <span
+              className="font-mono"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 16,
+                fontWeight: 800,
+                color: isUrgent ? '#ff4757' : '#f2f5f9',
+              }}
+            >
+              <Timer size={15} color={isUrgent ? '#ff4757' : '#00e5ff'} />
+              {formatTime(timeLeftSec)}
+            </span>
 
-            <button className="gta-btn" onClick={onExit} title="強盗を中止して作戦室へ戻る">
-              <LogOut size={15} />
-              ABORT
+            {/* Bag Cash */}
+            <span className="gta-cash" style={{ fontSize: 20, lineHeight: 1 }}>
+              {formatMoney(currentBagCash)}
+            </span>
+
+            <button
+              className="gta-btn"
+              onClick={onExit}
+              style={{ padding: '5px 9px', fontSize: 11 }}
+              title="強盗を中止して作戦室へ戻る"
+            >
+              <LogOut size={13} />
+              EXIT
             </button>
           </div>
         </div>
 
-        {/* Main Tactical Grid (Responsive: 2-col on PC, 1-col on Mobile) */}
-        <div className="heist-grid">
-          {/* Left: Blueprint Maze Canvas */}
-          <div
-            className="gta-panel"
+        {/* Fixed-height 1-line Status / Toast Bar */}
+        <div
+          className="heist-toast-slot font-mono"
+          style={{
+            background: toast
+              ? toast.tone === 'good'
+                ? 'rgba(10, 42, 22, 0.88)'
+                : toast.tone === 'warn'
+                ? 'rgba(58, 12, 18, 0.9)'
+                : 'rgba(8, 26, 38, 0.88)'
+              : 'rgba(255, 255, 255, 0.04)',
+            border: `1px solid ${
+              toast
+                ? toast.tone === 'good'
+                  ? 'rgba(92, 230, 122, 0.55)'
+                  : toast.tone === 'warn'
+                  ? 'rgba(255, 71, 87, 0.6)'
+                  : 'rgba(0, 229, 255, 0.45)'
+                : vaultBreached
+                ? 'rgba(92, 230, 122, 0.45)'
+                : 'rgba(255, 255, 255, 0.1)'
+            }`,
+            color: toast ? '#f2f5f9' : vaultBreached ? '#5ce67a' : '#cbd5e1',
+          }}
+        >
+          <AlertTriangle
+            size={13}
+            style={{ flexShrink: 0 }}
+            color={
+              toast
+                ? toast.tone === 'good'
+                  ? '#5ce67a'
+                  : toast.tone === 'warn'
+                  ? '#ff4757'
+                  : '#00e5ff'
+                : vaultBreached
+                ? '#5ce67a'
+                : '#f5b82e'
+            }
+          />
+          <span
             style={{
-              padding: 12,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 10,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
-            <div
+            {toast
+              ? toast.text
+              : vaultBreached
+              ? `脱出フェーズ！入口 [EXIT] へ急げ！（扉 ${doorsOpen}/${doorsTotal} • 戦利品 ${lootCollected}/${lootEntities.length}）`
+              : `扉 ${doorsOpen}/${doorsTotal} • 端末 ${termsOpen}/${termsTotal} • 戦利品 ${lootCollected}/${lootEntities.length} • 金庫 LOCKED`}
+          </span>
+        </div>
+
+        {/* Center Auto-fit Maze Arena (100% unobstructed, never scrolls!) */}
+        <div
+          ref={arenaRef}
+          className="heist-arena"
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) {
+              touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (!touchStartRef.current || e.changedTouches.length === 0) return;
+            const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+            const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+            touchStartRef.current = null;
+            if (Math.hypot(dx, dy) < 22) return;
+            if (Math.abs(dx) > Math.abs(dy)) {
+              movePlayer(dx > 0 ? 1 : -1, 0);
+            } else {
+              movePlayer(0, dy > 0 ? 1 : -1);
+            }
+          }}
+        >
+          <canvas
+            ref={canvasRef}
+            width={578}
+            height={578}
+            style={{
+              width: boardPx,
+              height: boardPx,
+              display: 'block',
+              touchAction: 'none',
+              borderRadius: 4,
+              border: `2px solid ${vaultBreached ? '#5ce67a' : 'rgba(0, 229, 255, 0.35)'}`,
+              boxShadow: '0 0 28px rgba(0, 0, 0, 0.65)',
+            }}
+          />
+        </div>
+
+        {/* Bottom Locked Control Dock (EMP + Hack Action + Fixed D-Pad) */}
+        <div className="gta-panel heist-controls-dock">
+          <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              className="gta-btn gta-btn-cyan heist-dpad-btn"
+              disabled={empCharges <= 0 || (guards.length === 0 && cameras.every((c) => c.disabled)) || empStunLeft > 0}
+              onClick={triggerEmp}
+              style={{ padding: '9px 12px', whiteSpace: 'nowrap', fontSize: 12 }}
+            >
+              <Zap size={14} />
+              EMP ({empCharges}/{EMP_MAX_CHARGES})
+            </button>
+
+            <button
+              className={`gta-btn heist-dpad-btn ${nearbyEntity ? 'gta-btn-gold' : ''}`}
+              disabled={!nearbyEntity}
               style={{
-                width: '100%',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 6,
-                fontSize: 11.5,
-                color: '#9aa7b8',
+                flex: 1,
+                padding: '9px 12px',
+                fontSize: 12,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+              onClick={() => {
+                if (!nearbyEntity) return;
+                sound.click();
+                setActiveEntity(nearbyEntity);
               }}
             >
-              <span className="font-mono" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Radar size={14} color="#00e5ff" />
-                BLUEPRINT ({maze.size}x{maze.size})
-              </span>
-              <span className="font-mono" style={{ color: vaultBreached ? '#5ce67a' : '#f5b82e' }}>
-                {vaultBreached ? 'PHASE 2: 入口 [EXIT] へ脱出せよ！' : 'PHASE 1: 警備員を避け最奥の金庫へ'}
-              </span>
-            </div>
-
-            {/* Fixed-height Status / Notification Slot OUTSIDE the maze (never covers map & never shifts layout!) */}
-            <div
-              className="heist-toast-slot font-mono"
-              style={{
-                background: toast
-                  ? toast.tone === 'good'
-                    ? 'rgba(10, 42, 22, 0.85)'
-                    : toast.tone === 'warn'
-                    ? 'rgba(58, 12, 18, 0.88)'
-                    : 'rgba(8, 26, 38, 0.85)'
-                  : 'rgba(255, 255, 255, 0.03)',
-                border: `1px solid ${
-                  toast
-                    ? toast.tone === 'good'
-                      ? 'rgba(92, 230, 122, 0.55)'
-                      : toast.tone === 'warn'
-                      ? 'rgba(255, 71, 87, 0.6)'
-                      : 'rgba(0, 229, 255, 0.45)'
-                    : 'rgba(255, 255, 255, 0.08)'
-                }`,
-                color: toast ? '#f2f5f9' : '#657487',
-              }}
-            >
-              <AlertTriangle
-                size={14}
-                style={{ flexShrink: 0 }}
-                color={
-                  toast
-                    ? toast.tone === 'good'
-                      ? '#5ce67a'
-                      : toast.tone === 'warn'
-                      ? '#ff4757'
-                      : '#00e5ff'
-                    : '#475569'
-                }
-              />
-              <span
-                style={{
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                }}
-              >
-                {toast ? toast.text : 'STATUS: 異常なし — 警備員と監視カメラに注意して潜入を続けよ'}
-              </span>
-            </div>
-
-            {/* Canvas Container (100% unobstructed) + Touch Swipe */}
-            <div
-              className="heist-canvas-wrap"
-              onTouchStart={(e) => {
-                if (e.touches.length === 1) {
-                  touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                }
-              }}
-              onTouchEnd={(e) => {
-                if (!touchStartRef.current || e.changedTouches.length === 0) return;
-                const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-                const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
-                touchStartRef.current = null;
-                if (Math.hypot(dx, dy) < 22) return;
-                if (Math.abs(dx) > Math.abs(dy)) {
-                  movePlayer(dx > 0 ? 1 : -1, 0);
-                } else {
-                  movePlayer(0, dy > 0 ? 1 : -1);
-                }
-              }}
-            >
-              <canvas
-                ref={canvasRef}
-                width={578}
-                height={578}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'block',
-                  touchAction: 'none',
-                  borderRadius: 4,
-                  border: `2px solid ${vaultBreached ? '#5ce67a' : 'rgba(0, 229, 255, 0.35)'}`,
-                  boxShadow: '0 0 28px rgba(0, 0, 0, 0.6)',
-                }}
-              />
-            </div>
-
-            {/* Fixed-height Action Bar (no vertical layout jump when approaching doors!) */}
-            <div
-              style={{
-                width: '100%',
-                minHeight: 46,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                flexWrap: 'wrap',
-              }}
-            >
-              <button
-                className="gta-btn gta-btn-cyan"
-                disabled={empCharges <= 0 || (guards.length === 0 && cameras.every((c) => c.disabled)) || empStunLeft > 0}
-                onClick={triggerEmp}
-                style={{ padding: '10px 14px', whiteSpace: 'nowrap', fontSize: 12.5 }}
-              >
-                <Zap size={14} />
-                [Q] EMP ({empCharges}/{EMP_MAX_CHARGES})
-              </button>
-
-              {nearbyEntity ? (
-                <button
-                  className="gta-btn gta-btn-gold"
-                  style={{
-                    flex: 1,
-                    minWidth: 200,
-                    padding: '10px 14px',
-                    fontSize: 12.5,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                  onClick={() => {
-                    sound.click();
-                    setActiveEntity(nearbyEntity);
-                  }}
-                >
-                  [E/SPACE] {nearbyEntity.minigameId ? MINIGAME_MAP[nearbyEntity.minigameId].name : 'HACK'} (+
-                  {formatMoney(nearbyEntity.value ?? 0)})
-                </button>
-              ) : (
-                <div
-                  className="font-mono"
-                  style={{
-                    fontSize: 11,
-                    color: '#657487',
-                    flex: 1,
-                    minWidth: 180,
-                    textAlign: 'center',
-                    lineHeight: 1.35,
-                  }}
-                >
-                  WASD / 矢印キー（スマホはスワイプ・下ボタン）で移動
-                </div>
-              )}
-            </div>
-
-            {/* Mobile-only Ergonomic Large D-Pad directly under the maze */}
-            <div
-              className="heist-mobile-dpad"
-              style={{
-                width: '100%',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 8,
-                paddingTop: 6,
-                borderTop: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <button
-                className="gta-btn"
-                style={{ width: 74, height: 50 }}
-                onClick={() => movePlayer(0, -1)}
-                aria-label="上へ移動"
-              >
-                <ArrowUp size={22} />
-              </button>
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button
-                  className="gta-btn"
-                  style={{ width: 74, height: 50 }}
-                  onClick={() => movePlayer(-1, 0)}
-                  aria-label="左へ移動"
-                >
-                  <ArrowLeft size={22} />
-                </button>
-                <button
-                  className="gta-btn"
-                  style={{ width: 74, height: 50 }}
-                  onClick={() => movePlayer(0, 1)}
-                  aria-label="下へ移動"
-                >
-                  <ArrowDown size={22} />
-                </button>
-                <button
-                  className="gta-btn"
-                  style={{ width: 74, height: 50 }}
-                  onClick={() => movePlayer(1, 0)}
-                  aria-label="右へ移動"
-                >
-                  <ArrowRight size={22} />
-                </button>
-              </div>
-            </div>
+              {nearbyEntity
+                ? `HACK: ${nearbyEntity.minigameId ? MINIGAME_MAP[nearbyEntity.minigameId].name : 'START'} (+${formatMoney(nearbyEntity.value ?? 0)})`
+                : 'ギミックに近づくと HACK 起動'}
+            </button>
           </div>
 
-          {/* Right: Objectives, Legend, D-Pad */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="gta-panel" style={{ padding: 16 }}>
-              <div className="font-display" style={{ fontSize: 22, color: '#f5b82e', marginBottom: 10 }}>
-                MISSION OBJECTIVES
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <DoorClosed size={15} color="#f5b82e" />
-                    ロック扉（+{formatMoney(stage.doorHackReward)}/箇所）
-                  </span>
-                  <span className="font-mono" style={{ color: '#f2f5f9', fontWeight: 700 }}>
-                    {maze.entities.filter((e) => e.type === 'door' && e.resolved).length} /{' '}
-                    {maze.entities.filter((e) => e.type === 'door').length}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Cpu size={15} color="#00e5ff" />
-                    監視端末（+{formatMoney(stage.terminalHackReward)} & カメラ停止）
-                  </span>
-                  <span className="font-mono" style={{ color: '#00e5ff', fontWeight: 700 }}>
-                    {maze.entities.filter((e) => e.type === 'terminal' && e.resolved).length} /{' '}
-                    {maze.entities.filter((e) => e.type === 'terminal').length}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Briefcase size={15} color="#5ce67a" />
-                    サブ戦利品（+{formatMoney(stage.lootValue)}/個）
-                  </span>
-                  <span className="font-mono" style={{ color: '#5ce67a', fontWeight: 700 }}>
-                    {lootCollected} / {lootEntities.length}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Vault size={15} color="#f5b82e" />
-                    メイン金庫（+{formatMoney(stage.vaultHackReward)}）
-                  </span>
-                  <span
-                    className="font-mono"
-                    style={{ color: vaultBreached ? '#5ce67a' : '#f5b82e', fontWeight: 700 }}
-                  >
-                    {vaultBreached ? 'BREACHED' : 'LOCKED'}
-                  </span>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  marginTop: 14,
-                  paddingTop: 12,
-                  borderTop: '1px solid rgba(255,255,255,0.08)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                }}
+          {/* Fixed D-Pad */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <button
+              className="gta-btn heist-dpad-btn"
+              style={{ width: 68, height: 42 }}
+              onClick={() => movePlayer(0, -1)}
+              aria-label="上へ移動"
+            >
+              <ArrowUp size={20} />
+            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                className="gta-btn heist-dpad-btn"
+                style={{ width: 68, height: 42 }}
+                onClick={() => movePlayer(-1, 0)}
+                aria-label="左へ移動"
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#ff8a80' }}>
-                    <ShieldAlert size={15} />
-                    警報レベル
-                  </span>
-                  <div style={{ display: 'flex', gap: 5 }}>
-                    {Array.from({ length: stage.maxAlerts }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          width: 24,
-                          height: 8,
-                          borderRadius: 2,
-                          background: idx < alerts ? '#ff4757' : 'rgba(255,255,255,0.12)',
-                          boxShadow: idx < alerts ? '0 0 8px #ff4757' : 'none',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div className="font-mono" style={{ fontSize: 11, color: '#9aa7b8' }}>
-                  逃走成功報酬: {formatMoney(stage.escapeReward)} / ハック獲得計: {formatMoney(minigameEarned)}
-                </div>
-              </div>
-            </div>
-
-            {/* Map Legend */}
-            <div className="gta-panel" style={{ padding: 16 }}>
-              <div className="font-display" style={{ fontSize: 20, marginBottom: 10 }}>
-                MAP LEGEND
-              </div>
-              <div className="font-mono" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 11 }}>
-                <div>
-                  <span style={{ color: '#00e5ff', fontWeight: 800 }}>🕶️ 強盗</span> あなた（バッグ付）
-                </div>
-                <div>
-                  <span style={{ color: '#ff4757', fontWeight: 800 }}>👮 警備員</span> 視線内追跡・接触逮捕
-                </div>
-                <div>
-                  <span style={{ color: '#ffb300', fontWeight: 800 }}>📹 カメラ</span> 光線検知で警報
-                </div>
-                <div>
-                  <span style={{ color: '#f5b82e', fontWeight: 800 }}>🔒 鉄扉</span> ハックで報酬＆解錠
-                </div>
-                <div>
-                  <span style={{ color: '#00e5ff', fontWeight: 800 }}>🖥️ 端末</span> 全カメラ停止＆開示
-                </div>
-                <div>
-                  <span style={{ color: '#5ce67a', fontWeight: 800 }}>💵 戦利品</span> 札束・宝石・金塊
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <span style={{ color: '#f5b82e', fontWeight: 800 }}>🏦 金庫</span> 最奥の丸型金庫扉（+{formatMoney(stage.vaultHackReward)}）
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop Touch / Mouse D-Pad */}
-            <div className="gta-panel heist-desktop-dpad" style={{ padding: 14, flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <div className="font-mono" style={{ fontSize: 11, color: '#9aa7b8', marginBottom: 4 }}>
-                TACTICAL CONTROLS
-              </div>
-              <button className="gta-btn" style={{ width: 56, height: 42 }} onClick={() => movePlayer(0, -1)}>
-                <ArrowUp size={18} />
+                <ArrowLeft size={20} />
               </button>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button className="gta-btn" style={{ width: 56, height: 42 }} onClick={() => movePlayer(-1, 0)}>
-                  <ArrowLeft size={18} />
-                </button>
-                <button className="gta-btn" style={{ width: 56, height: 42 }} onClick={() => movePlayer(0, 1)}>
-                  <ArrowDown size={18} />
-                </button>
-                <button className="gta-btn" style={{ width: 56, height: 42 }} onClick={() => movePlayer(1, 0)}>
-                  <ArrowRight size={18} />
-                </button>
-              </div>
+              <button
+                className="gta-btn heist-dpad-btn"
+                style={{ width: 68, height: 42 }}
+                onClick={() => movePlayer(0, 1)}
+                aria-label="下へ移動"
+              >
+                <ArrowDown size={20} />
+              </button>
+              <button
+                className="gta-btn heist-dpad-btn"
+                style={{ width: 68, height: 42 }}
+                onClick={() => movePlayer(1, 0)}
+                aria-label="右へ移動"
+              >
+                <ArrowRight size={20} />
+              </button>
             </div>
           </div>
         </div>

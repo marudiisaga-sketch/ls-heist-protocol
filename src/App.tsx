@@ -113,8 +113,9 @@ export const App: React.FC = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* GTA Top HUD Bar */}
-      <header className="gta-topbar">
+      {/* GTA Top HUD Bar (hidden during active heist so gameplay stays 100% locked fullscreen) */}
+      {!activeStage && (
+        <header className="gta-topbar">
         <div
           className="gta-logo"
           onClick={() => {
@@ -195,6 +196,7 @@ export const App: React.FC = () => {
           </button>
         </div>
       </header>
+      )}
 
       {/* Main Content */}
       <main style={{ flex: 1 }}>
