@@ -923,7 +923,55 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
               </span>
             </div>
 
-            {/* Canvas Container with Overlay Toast (prevents layout shift!) + Touch Swipe */}
+            {/* Fixed-height Status / Notification Slot OUTSIDE the maze (never covers map & never shifts layout!) */}
+            <div
+              className="heist-toast-slot font-mono"
+              style={{
+                background: toast
+                  ? toast.tone === 'good'
+                    ? 'rgba(10, 42, 22, 0.85)'
+                    : toast.tone === 'warn'
+                    ? 'rgba(58, 12, 18, 0.88)'
+                    : 'rgba(8, 26, 38, 0.85)'
+                  : 'rgba(255, 255, 255, 0.03)',
+                border: `1px solid ${
+                  toast
+                    ? toast.tone === 'good'
+                      ? 'rgba(92, 230, 122, 0.55)'
+                      : toast.tone === 'warn'
+                      ? 'rgba(255, 71, 87, 0.6)'
+                      : 'rgba(0, 229, 255, 0.45)'
+                    : 'rgba(255, 255, 255, 0.08)'
+                }`,
+                color: toast ? '#f2f5f9' : '#657487',
+              }}
+            >
+              <AlertTriangle
+                size={14}
+                style={{ flexShrink: 0 }}
+                color={
+                  toast
+                    ? toast.tone === 'good'
+                      ? '#5ce67a'
+                      : toast.tone === 'warn'
+                      ? '#ff4757'
+                      : '#00e5ff'
+                    : '#475569'
+                }
+              />
+              <span
+                style={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                }}
+              >
+                {toast ? toast.text : 'STATUS: 異常なし — 警備員と監視カメラに注意して潜入を続けよ'}
+              </span>
+            </div>
+
+            {/* Canvas Container (100% unobstructed) + Touch Swipe */}
             <div
               className="heist-canvas-wrap"
               onTouchStart={(e) => {
@@ -958,35 +1006,6 @@ export const HeistStageView: React.FC<HeistStageViewProps> = ({ stage, onExit, o
                   boxShadow: '0 0 28px rgba(0, 0, 0, 0.6)',
                 }}
               />
-
-              {toast && (
-                <div
-                  className="heist-toast-overlay font-mono"
-                  style={{
-                    background:
-                      toast.tone === 'good'
-                        ? 'rgba(10, 38, 20, 0.9)'
-                        : toast.tone === 'warn'
-                        ? 'rgba(54, 10, 16, 0.92)'
-                        : 'rgba(8, 24, 36, 0.9)',
-                    border: `1px solid ${
-                      toast.tone === 'good'
-                        ? 'rgba(92, 230, 122, 0.65)'
-                        : toast.tone === 'warn'
-                        ? 'rgba(255, 71, 87, 0.7)'
-                        : 'rgba(0, 229, 255, 0.55)'
-                    }`,
-                    color: '#f2f5f9',
-                  }}
-                >
-                  <AlertTriangle
-                    size={15}
-                    style={{ flexShrink: 0 }}
-                    color={toast.tone === 'good' ? '#5ce67a' : toast.tone === 'warn' ? '#ff4757' : '#00e5ff'}
-                  />
-                  <span>{toast.text}</span>
-                </div>
-              )}
             </div>
 
             {/* Fixed-height Action Bar (no vertical layout jump when approaching doors!) */}
