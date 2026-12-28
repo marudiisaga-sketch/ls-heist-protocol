@@ -1,0 +1,431 @@
+:root {
+  --bg-obsidian: #080b0f;
+  --bg-panel: #11161e;
+  --bg-panel-alt: #161d28;
+  --bg-card: #121821;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  --gta-green: #5ce67a;
+  --gta-green-dark: #25873e;
+  --gta-gold: #f5b82e;
+  --gta-red: #ff4757;
+  --gta-blue: #2979ff;
+  --gta-cyan: #00e5ff;
+  --gta-purple: #b388ff;
+
+  --text-primary: #f2f5f9;
+  --text-secondary: #9aa7b8;
+  --text-muted: #657487;
+
+  --font-display: 'Bebas Neue', 'Noto Sans JP', sans-serif;
+  --font-body: 'Inter', 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(245, 184, 46, 0.07), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(92, 230, 122, 0.05), transparent 45%),
+    linear-gradient(180deg, #070a0e 0%, #0b1017 100%);
+  background-attachment: fixed;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* Subtle CRT / tactical grid overlay */
+.gta-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* GTA Cash HUD Typography */
+.gta-cash {
+  font-family: var(--font-display);
+  color: var(--gta-green);
+  text-shadow:
+    0 2px 0 #051409,
+    0 0 18px rgba(92, 230, 122, 0.35);
+  letter-spacing: 0.04em;
+}
+
+.gta-gold-title {
+  font-family: var(--font-display);
+  color: var(--gta-gold);
+  text-shadow:
+    0 3px 0 #000,
+    0 0 24px rgba(245, 184, 46, 0.45);
+  letter-spacing: 0.08em;
+}
+
+.gta-busted-title {
+  font-family: var(--font-display);
+  color: var(--gta-red);
+  text-shadow:
+    0 3px 0 #000,
+    0 0 28px rgba(255, 71, 87, 0.65);
+  letter-spacing: 0.1em;
+}
+
+/* Top GTA HUD Header */
+.gta-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(8, 11, 15, 0.92);
+  border-bottom: 2px solid rgba(245, 184, 46, 0.35);
+  backdrop-filter: blur(12px);
+}
+
+.gta-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.gta-logo-badge {
+  background: linear-gradient(135deg, #f5b82e, #ff8f00);
+  color: #080b0f;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 3px;
+  box-shadow: 0 0 18px rgba(245, 184, 46, 0.4);
+}
+
+.gta-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gta-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+
+.gta-nav-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.gta-nav-btn.active {
+  color: #080b0f;
+  background: var(--gta-gold);
+  border-color: var(--gta-gold);
+  box-shadow: 0 0 16px rgba(245, 184, 46, 0.35);
+}
+
+.gta-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Panels & Cards */
+.gta-panel {
+  background: linear-gradient(180deg, rgba(20, 26, 36, 0.96), rgba(13, 17, 24, 0.98));
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.gta-board-card {
+  position: relative;
+  background: linear-gradient(160deg, #161d28 0%, #0e131b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 18px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+
+.gta-board-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--gta-gold));
+}
+
+.gta-board-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-accent, var(--gta-gold));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Buttons */
+.gta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  padding: 10px 18px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gta-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.gta-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gta-btn-gold {
+  background: linear-gradient(180deg, #f5b82e, #e09a14);
+  color: #080b0f;
+  border-color: #f5b82e;
+  box-shadow: 0 4px 18px rgba(245, 184, 46, 0.25);
+}
+
+.gta-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffc94a, #f0ab1e);
+  border-color: #ffd36a;
+  box-shadow: 0 6px 24px rgba(245, 184, 46, 0.42);
+}
+
+.gta-btn-green {
+  background: linear-gradient(180deg, #5ce67a, #32b852);
+  color: #041408;
+  border-color: #5ce67a;
+}
+
+.gta-btn-green:hover:not(:disabled) {
+  background: linear-gradient(180deg, #74f08e, #3ecc60);
+}
+
+.gta-btn-red {
+  background: linear-gradient(180deg, #ff5765, #d92638);
+  color: #fff;
+  border-color: #ff5765;
+}
+
+.gta-btn-cyan {
+  background: linear-gradient(180deg, #00e5ff, #00acc1);
+  color: #03151a;
+  border-color: #00e5ff;
+}
+
+/* Badges & Tags */
+.gta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+/* Wanted Stars */
+.wanted-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wanted-star-active {
+  color: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+
+.wanted-star-alert {
+  animation: policeFlash 0.9s infinite alternate;
+}
+
+@keyframes policeFlash {
+  0% {
+    color: #ff4757;
+    filter: drop-shadow(0 0 8px rgba(255, 71, 87, 0.9));
+  }
+  100% {
+    color: #2979ff;
+    filter: drop-shadow(0 0 8px rgba(41, 121, 255, 0.9));
+  }
+}
+
+/* Police Siren Border Flash during Heist Alarm */
+@keyframes sirenOverlay {
+  0% {
+    box-shadow: inset 0 0 55px rgba(255, 45, 65, 0.38);
+  }
+  50% {
+    box-shadow: inset 0 0 55px rgba(41, 121, 255, 0.38);
+  }
+  100% {
+    box-shadow: inset 0 0 55px rgba(255, 45, 65, 0.38);
+  }
+}
+
+.siren-active {
+  animation: sirenOverlay 1.1s infinite ease-in-out;
+}
+
+/* Hacking Terminal Frame */
+.hack-terminal {
+  position: relative;
+  background: linear-gradient(180deg, #0b131b 0%, #070c12 100%);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 6px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.85),
+    0 0 36px rgba(0, 229, 255, 0.12);
+  overflow: hidden;
+}
+
+.hack-terminal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.35;
+}
+
+.hack-terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(0, 229, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.hack-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hack-progress-fill {
+  height: 100%;
+  transition: width 0.08s linear;
+}
+
+/* Modal Backdrop */
+.gta-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 7, 11, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* Inputs */
+.gta-input {
+  width: 100%;
+  background: #0a0f16;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.gta-input:focus {
+  border-color: var(--gta-cyan);
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16);
+}
+
+/* Responsive Layout Helpers */
+.page-container {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+@media (max-width: 900px) {
+  .gta-topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+  .page-container {
+    padding: 16px 14px 40px;
+  }
+}
